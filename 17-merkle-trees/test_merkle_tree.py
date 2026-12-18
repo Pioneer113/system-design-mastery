@@ -30,6 +30,15 @@ class RootTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             MerkleTree([])
 
+    def test_leaves_cannot_be_edited_after_building(self) -> None:
+        tree = MerkleTree(data(4))
+        root = tree.root
+
+        with self.assertRaises(TypeError):
+            tree.leaves[0] = b"z"
+
+        self.assertEqual(tree.root, root)
+
     def test_tree_is_independent_of_the_callers_list(self) -> None:
         original = data(4)
         expected_leaves = list(original)
@@ -38,7 +47,7 @@ class RootTest(unittest.TestCase):
 
         original[2] = b"changed"
 
-        self.assertEqual(tree.leaves, expected_leaves)
+        self.assertEqual(tree.leaves, tuple(expected_leaves))
         self.assertEqual(tree.root, expected_root)
         self.assertEqual(tree.diff(MerkleTree(expected_leaves)), [])
 
